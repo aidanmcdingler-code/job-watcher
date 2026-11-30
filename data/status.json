@@ -1,0 +1,90 @@
+{
+  "run_time": "2026-11-30T22:58:06Z",
+  "first_run_date": "2026-11-30",
+  "days_with_success": 1,
+  "open": 3331,
+  "new_today": 0,
+  "removed_today": 0,
+  "sources": [
+    {
+      "name": "robinhood",
+      "ok": true,
+      "count": 163
+    },
+    {
+      "name": "stripe",
+      "ok": true,
+      "count": 767
+    },
+    {
+      "name": "coinbase",
+      "ok": true,
+      "count": 253
+    },
+    {
+      "name": "affirm",
+      "ok": true,
+      "count": 218
+    },
+    {
+      "name": "sofi",
+      "ok": true,
+      "count": 61
+    },
+    {
+      "name": "brex",
+      "ok": true,
+      "count": 268
+    },
+    {
+      "name": "chime",
+      "ok": true,
+      "count": 78
+    },
+    {
+      "name": "point72",
+      "ok": true,
+      "count": 202
+    },
+    {
+      "name": "janestreet",
+      "ok": true,
+      "count": 219
+    },
+    {
+      "name": "carta",
+      "ok": true,
+      "count": 81
+    },
+    {
+      "name": "toast",
+      "ok": true,
+      "count": 293
+    },
+    {
+      "name": "gusto",
+      "ok": true,
+      "count": 83
+    },
+    {
+      "name": "betterment",
+      "ok": true,
+      "count": 22
+    },
+    {
+      "name": "palantir",
+      "ok": true,
+      "count": 299
+    },
+    {
+      "name": "ramp",
+      "ok": true,
+      "count": 182
+    },
+    {
+      "name": "plaid",
+      "ok": true,
+      "count": 142
+    }
+  ]
+}
