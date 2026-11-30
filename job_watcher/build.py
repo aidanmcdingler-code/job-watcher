@@ -118,38 +118,47 @@ def write_history(rows, path=HISTORY):
             w.writerow({c: _fmt(r.get(c, "")) for c in COLUMNS})
 
 
-def build_status(rows, run_results, run_time, dates):
-    """run_results: list of {name, ok, count} for the latest run."""
-    latest = dates[-1] if dates else ""
+def build_status(rows, run_results, run_time, dates, run_date=None):
+    """Describe the latest run.
+
+    run_results: list of {name, ok, count} for the latest run.
+    run_date: the UTC date of the latest run. new_today and removed_today count that
+    date only, so they are 0 when the run got no raw files.
+    """
+    if run_date is None:
+        run_date = dates[-1] if dates else ""
     return {
         "run_time": run_time,
         "first_run_date": dates[0] if dates else "",
         "days_with_success": len(dates),
         "open": sum(1 for r in rows if r["status"] == "open"),
-        "new_today": sum(1 for r in rows if r["first_seen"] == latest and not r["first_run"]),
-        "removed_today": sum(1 for r in rows if r["removed_date"] == latest),
+        "new_today": sum(1 for r in rows if r["first_seen"] == run_date and not r["first_run"]),
+        "removed_today": sum(1 for r in rows if r["removed_date"] == run_date),
         "sources": run_results,
     }
 
 
-def latest_run_results(dates):
-    """The source results recorded by the latest run (data/runs/<date>.json)."""
-    if not dates:
-        return [], ""
-    path = os.path.join(RUNS, f"{dates[-1]}.json")
-    if os.path.exists(path):
-        with open(path, encoding="utf-8") as f:
-            rec = json.load(f)
-        return rec["sources"], rec["run_time"]
-    return [], datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+def latest_run(runs_dir=RUNS):
+    """The record the latest run wrote to data/runs/<date>.json (date, run_time, sources)."""
+    if not os.path.isdir(runs_dir):
+        return None
+    files = sorted(f for f in os.listdir(runs_dir) if f.endswith(".json"))
+    if not files:
+        return None
+    with open(os.path.join(runs_dir, files[-1]), encoding="utf-8") as f:
+        return json.load(f)
 
 
 def main():
     rows = build_history()
     write_history(rows)
     dates = raw_dates()
-    results, run_time = latest_run_results(dates)
-    status = build_status(rows, results, run_time, dates)
+    run = latest_run()
+    if run:
+        status = build_status(rows, run["sources"], run["run_time"], dates, run["date"])
+    else:
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        status = build_status(rows, [], now, dates)
     with open(STATUS, "w", encoding="utf-8") as f:
         json.dump(status, f, indent=2)
         f.write("\n")
