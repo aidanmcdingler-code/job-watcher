@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Today · Job Watcher</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#12355b">
+  <link rel="icon" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main>
+  <h1>Today</h1>
+  <p class="sub">The latest daily run: what changed at the <span id="emp-count">watched</span> employers. Built by Aidan Dingler.</p>
+
+  <div class="stats">
+    <div class="stat"><div class="label">Days with a successful run</div><div class="value" id="s-days">–</div></div>
+    <div class="stat"><div class="label">Open postings</div><div class="value" id="s-open">–</div></div>
+    <div class="stat"><div class="label">New today</div><div class="value" id="s-new">–</div></div>
+    <div class="stat"><div class="label">Removed today</div><div class="value" id="s-removed">–</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Last run</h2>
+    <p id="run-time" class="muted">Loading…</p>
+    <table>
+      <thead><tr><th>Source</th><th>Status</th><th class="num">Postings</th></tr></thead>
+      <tbody id="sources"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>New postings in the latest run (<span id="new-count">0</span>)</h2>
+    <p class="muted">Postings first seen on the latest run date. Postings that were already open when the tool started watching are not counted as new.</p>
+    <ul class="list" id="new-list"></ul>
+  </div>
+
+  <div class="card">
+    <h2>Removed postings in the latest run (<span id="removed-count">0</span>)</h2>
+    <ul class="list" id="removed-list"></ul>
+  </div>
+</main>
+<footer>Data: public applicant tracking system job boards, collected daily by GitHub Actions.</footer>
+<script src="assets/js/common.js"></script>
+<script>
+JW.nav("index.html");
+JW.load().then(({ status, history, runDate }) => {
+  document.getElementById("emp-count").textContent = status.sources.length;
+  document.getElementById("s-days").textContent = JW.fmt(status.days_with_success);
+  document.getElementById("s-open").textContent = JW.fmt(status.open);
+  document.getElementById("s-new").textContent = JW.fmt(status.new_today);
+  document.getElementById("s-removed").textContent = JW.fmt(status.removed_today);
+  const okCount = status.sources.filter(s => s.ok).length;
+  document.getElementById("run-time").textContent =
+    `${JW.fmtRunTime(status.run_time)} · ${okCount} of ${status.sources.length} sources returned data · watching since ${status.first_run_date}`;
+  document.getElementById("sources").innerHTML = status.sources.map(s =>
+    `<tr><td>${JW.esc(s.name)}</td><td class="${s.ok ? "ok" : "fail"}">${s.ok ? "OK" : "Failed"}</td><td class="num">${JW.fmt(s.count)}</td></tr>`).join("");
+
+  const item = r => `<li><a href="${JW.esc(r.url)}" target="_blank" rel="noopener">${JW.esc(r.title)}</a>
+    <span class="muted">· ${JW.esc(r.employer)} · ${JW.esc(r.location || "Location not listed")}</span>${r.in_role ? '<span class="tag">in role</span>' : ""}</li>`;
+  const byRole = (a, b) => (b.in_role - a.in_role) || a.employer.localeCompare(b.employer) || a.title.localeCompare(b.title);
+  const added = history.filter(r => r.first_seen === runDate && !r.first_run).sort(byRole);
+  const removed = history.filter(r => r.removed_date === runDate).sort(byRole);
+  document.getElementById("new-count").textContent = JW.fmt(added.length);
+  document.getElementById("removed-count").textContent = JW.fmt(removed.length);
+  document.getElementById("new-list").innerHTML = added.length ? added.map(item).join("") : '<li class="muted">No new postings in the latest run.</li>';
+  document.getElementById("removed-list").innerHTML = removed.length ? removed.map(item).join("") : '<li class="muted">No postings were removed in the latest run.</li>';
+}).catch(JW.showError);
+</script>
+</body>
+</html>

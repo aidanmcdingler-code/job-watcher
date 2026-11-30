@@ -1,0 +1,69 @@
+/* Shared look for all three pages: one nav bar, one font stack, one palette. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #17202a;
+  --ink-2: #5b6573;
+  --line: #e3e6ea;
+  --brand: #12355b;
+  --brand-2: #1f6feb;
+  --accent: #e8a33d;
+  --good: #1a7f37;
+  --bad: #c0392b;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg); line-height: 1.5; }
+a { color: var(--brand-2); }
+
+.nav { background: var(--brand); color: #fff; position: sticky; top: 0; z-index: 10; }
+.nav-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 24px; padding: 12px 20px; flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 18px; color: #fff; text-decoration: none; letter-spacing: .2px; }
+.brand span { color: var(--accent); }
+.nav-links { display: flex; gap: 4px; }
+.nav-links a { color: #d6e2f0; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-weight: 500; }
+.nav-links a:hover { background: rgba(255,255,255,.1); color: #fff; }
+.nav-links a.active { background: rgba(255,255,255,.16); color: #fff; }
+.nav-meta { margin-left: auto; font-size: 13px; color: #b8c7d9; }
+.offline-badge { background: var(--accent); color: #17202a; border-radius: 10px; padding: 1px 8px; font-weight: 600; margin-left: 8px; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 19px; margin: 0 0 8px; }
+.sub { color: var(--ink-2); margin: 0 0 20px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.stat .label { color: var(--ink-2); font-size: 13px; }
+.stat .value { font-size: 30px; font-weight: 700; color: var(--brand); }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--ink-2); font-weight: 600; font-size: 13px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ok { color: var(--good); font-weight: 600; }
+.fail { color: var(--bad); font-weight: 600; }
+.tag { display: inline-block; font-size: 12px; background: #eaf2ff; color: var(--brand-2); border-radius: 10px; padding: 0 8px; margin-left: 6px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.controls label { display: flex; flex-direction: column; font-size: 13px; color: var(--ink-2); gap: 4px; }
+.controls input[type=search], .controls select { font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: #fff; min-width: 160px; max-width: 240px; }
+.controls label.check { flex-direction: row; align-items: center; gap: 6px; padding-bottom: 8px; color: var(--ink); }
+td.date { white-space: nowrap; }
+.toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.toggle button { font: inherit; border: 0; background: #fff; padding: 7px 12px; cursor: pointer; }
+.toggle button.on { background: var(--brand); color: #fff; }
+button.plain { font: inherit; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+
+.star { background: none; border: 0; font-size: 20px; cursor: pointer; color: #b8bec6; line-height: 1; }
+.star.on { color: var(--accent); }
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.muted { color: var(--ink-2); }
+.chart-box { position: relative; height: 300px; }
+.finding h2 { color: var(--brand); }
+footer { color: var(--ink-2); font-size: 13px; text-align: center; padding: 20px; }
+@media (max-width: 640px) { .nav-meta { margin-left: 0; width: 100%; } }
