@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browse · Job Watcher</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#12355b">
+  <link rel="icon" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main>
+  <h1>Browse open postings</h1>
+  <p class="sub">Every posting that is open as of the latest run. Star a posting to save it to your shortlist. The shortlist is stored in this browser.</p>
+
+  <div class="card">
+    <div class="controls">
+      <label>Show
+        <span class="toggle" id="role-toggle">
+          <button type="button" data-role="role" class="on">My role</button>
+          <button type="button" data-role="all">All postings</button>
+        </span>
+      </label>
+      <label>Employer <select id="f-employer"><option value="">All employers</option></select></label>
+      <label>Location <select id="f-location"><option value="">All locations</option></select></label>
+      <label>Days open
+        <select id="f-days">
+          <option value="">Any</option>
+          <option value="0-7">7 days or less</option>
+          <option value="8-30">8 to 30 days</option>
+          <option value="31-">More than 30 days</option>
+        </select>
+      </label>
+      <label>Search titles <input id="f-search" type="search" placeholder="e.g. FP&A"></label>
+      <label>Sort by first seen
+        <select id="f-sort">
+          <option value="desc">Newest first</option>
+          <option value="asc">Oldest first</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="f-starred"> Shortlist only</label>
+      <button type="button" class="plain" id="reset">Reset filters</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="muted" id="result-count">Loading…</p>
+    <table>
+      <thead><tr><th></th><th>Title</th><th>Employer</th><th>Location</th><th>First seen</th><th class="num">Days open</th><th>Apply</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p><button type="button" class="plain" id="more" hidden>Show more</button></p>
+  </div>
+</main>
+<footer>Days open counts from the first-seen date to the latest run. Postings already open on the first day the tool watched their employer show their days open since that first day.</footer>
+<script src="assets/js/common.js"></script>
+<script>
+JW.nav("browse.html");
+const STAR_KEY = "jobwatcher-shortlist";
+const PAGE = 200;
+let shortlist = new Set(JSON.parse(localStorage.getItem(STAR_KEY) || "[]"));
+let state = { role: "role", shown: PAGE };
+let openRows = [], runDate = "";
+
+const $ = id => document.getElementById(id);
+
+function fillSelect(sel, values) {
+  sel.insertAdjacentHTML("beforeend", values.map(([v, n]) =>
+    `<option value="${JW.esc(v)}">${JW.esc(v || "(not listed)")} (${n})</option>`).join(""));
+}
+
+function filtered() {
+  const emp = $("f-employer").value, loc = $("f-location").value, days = $("f-days").value;
+  const q = $("f-search").value.trim().toLowerCase();
+  const starredOnly = $("f-starred").checked;
+  let rows = openRows.filter(r =>
+    (state.role === "all" || r.in_role) &&
+    (!emp || r.employer === emp) &&
+    (!loc || r.location === loc) &&
+    (!q || r.title.toLowerCase().includes(q)) &&
+    (!starredOnly || shortlist.has(r.posting_id)));
+  if (days) {
+    const [lo, hi] = days.split("-");
+    rows = rows.filter(r => r.days_open >= +lo && (hi === "" || r.days_open <= +hi));
+  }
+  const dir = $("f-sort").value === "asc" ? 1 : -1;
+  rows.sort((a, b) => dir * a.first_seen.localeCompare(b.first_seen) || a.posting_id.localeCompare(b.posting_id));
+  return rows;
+}
+
+function render() {
+  const rows = filtered();
+  $("result-count").textContent = `${JW.fmt(rows.length)} open posting${rows.length === 1 ? "" : "s"}` +
+    (state.role === "role" ? " in my role (financial analyst)" : " across all roles") +
+    ` · ${shortlist.size} on your shortlist`;
+  $("rows").innerHTML = rows.slice(0, state.shown).map(r => `<tr>
+      <td><button class="star ${shortlist.has(r.posting_id) ? "on" : ""}" data-id="${JW.esc(r.posting_id)}" title="Save to shortlist" aria-label="Save to shortlist">★</button></td>
+      <td>${JW.esc(r.title)}${r.in_role ? '<span class="tag">in role</span>' : ""}<div class="muted">${JW.esc(r.department)}</div></td>
+      <td>${JW.esc(r.employer)}</td>
+      <td>${JW.esc(r.location || "Not listed")}</td>
+      <td class="date">${r.first_seen}</td>
+      <td class="num">${r.days_open}</td>
+      <td><a href="${JW.esc(r.url)}" target="_blank" rel="noopener">Apply</a></td>
+    </tr>`).join("") || '<tr><td colspan="7" class="muted">No postings match these filters.</td></tr>';
+  $("more").hidden = rows.length <= state.shown;
+}
+
+JW.load().then(data => {
+  runDate = data.runDate;
+  openRows = data.history.filter(r => r.status === "open")
+    .map(r => ({ ...r, days_open: JW.daysBetween(r.first_seen, runDate) }));
+  const byCount = m => [...m.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
+  fillSelect($("f-employer"), byCount(JW.countBy(openRows, r => r.employer)));
+  fillSelect($("f-location"), byCount(JW.countBy(openRows, r => r.location)));
+  render();
+}).catch(JW.showError);
+
+for (const id of ["f-employer", "f-location", "f-days", "f-search", "f-sort", "f-starred"]) {
+  $(id).addEventListener("input", () => { state.shown = PAGE; render(); });
+}
+$("role-toggle").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.role = b.dataset.role; state.shown = PAGE;
+  for (const x of $("role-toggle").children) x.classList.toggle("on", x === b);
+  render();
+});
+$("rows").addEventListener("click", e => {
+  const b = e.target.closest(".star"); if (!b) return;
+  const id = b.dataset.id;
+  shortlist.has(id) ? shortlist.delete(id) : shortlist.add(id);
+  localStorage.setItem(STAR_KEY, JSON.stringify([...shortlist]));
+  render();
+});
+$("more").addEventListener("click", () => { state.shown += PAGE; render(); });
+$("reset").addEventListener("click", () => {
+  for (const id of ["f-employer", "f-location", "f-days", "f-search"]) $(id).value = "";
+  $("f-sort").value = "desc"; $("f-starred").checked = false;
+  state = { role: "role", shown: PAGE };
+  for (const x of $("role-toggle").children) x.classList.toggle("on", x.dataset.role === "role");
+  render();
+});
+</script>
+</body>
+</html>
