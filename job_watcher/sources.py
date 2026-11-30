@@ -15,6 +15,8 @@ USER_AGENT = "job-watcher (student project; GitHub Actions)"
 # employer: display name
 # ats: which applicant tracking system hosts the board
 # token: the board's name on that ATS
+# Set "active": False to stop calling a source (for example after it blocks the tool).
+# Keep it in this list so its old raw files still build into the history.
 SOURCES = [
     {"name": "robinhood", "employer": "Robinhood", "ats": "greenhouse", "token": "robinhood"},
     {"name": "stripe", "employer": "Stripe", "ats": "greenhouse", "token": "stripe"},
@@ -108,8 +110,6 @@ def normalize_lever(source, data):
 def normalize_ashby(source, data):
     rows = []
     for job in data.get("jobs", []):
-        if job.get("isListed") is False:
-            continue
         dept = job.get("department") or job.get("team") or ""
         posted = _date_from_iso(job.get("publishedAt"))
         rows.append(_row(source, job["id"], job.get("title"), job.get("location", ""), dept, posted, job.get("jobUrl")))
@@ -130,6 +130,11 @@ def normalize(source, data):
     for r in rows:
         seen.setdefault(r["posting_id"], r)
     return list(seen.values())
+
+
+def active_sources():
+    """Sources the daily run calls."""
+    return [s for s in SOURCES if s.get("active", True)]
 
 
 def source_by_name(name):

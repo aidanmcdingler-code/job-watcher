@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 
 from . import build
 from .issues import update_daily_issue
-from .sources import SOURCES, fetch, normalize
+from .sources import active_sources, fetch, normalize
 
 
 def fetch_all(date):
@@ -27,7 +27,7 @@ def fetch_all(date):
         shutil.rmtree(day_dir)
     os.makedirs(day_dir, exist_ok=True)
     results = []
-    for source in SOURCES:
+    for source in active_sources():
         try:
             data = fetch(source)
             count = len(normalize(source, data))
@@ -56,6 +56,7 @@ def main():
         f.write("\n")
 
     rows, status = build.main()
+    print(f"run {date}: {sum(r['ok'] for r in results)}/{len(results)} sources ok")
 
     if os.environ.get("GITHUB_ACTIONS") == "true":
         try:
