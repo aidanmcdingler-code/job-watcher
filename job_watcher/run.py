@@ -51,7 +51,7 @@ def main():
     results = fetch_all(date)
 
     os.makedirs(build.RUNS, exist_ok=True)
-    with open(os.path.join(build.RUNS, f"{date}.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(build.RUNS, f"{date}.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"run_time": run_time, "date": date, "sources": results}, f, indent=2)
         f.write("\n")
 

@@ -159,7 +159,7 @@ def main():
     else:
         now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         status = build_status(rows, [], now, dates)
-    with open(STATUS, "w", encoding="utf-8") as f:
+    with open(STATUS, "w", encoding="utf-8", newline="\n") as f:
         json.dump(status, f, indent=2)
         f.write("\n")
     print(f"history: {len(rows)} postings, {status['open']} open, "
