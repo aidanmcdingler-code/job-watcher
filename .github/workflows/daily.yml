@@ -43,3 +43,10 @@ jobs:
             git pull --rebase origin main
             git push origin HEAD:main
           fi
+
+      # The bot's push does not trigger other workflows, so the tests also run here,
+      # after the data is safely committed.
+      - name: Run tests
+        run: |
+          pip install -r requirements-dev.txt
+          python -m pytest -q
