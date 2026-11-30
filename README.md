@@ -77,16 +77,17 @@ files still build into the history.
 
 ## Title rule
 
-The role is **financial analyst**, including FP&A, strategic finance, treasury, credit, and
-investment analysts. A posting is in the role (`in_role = true`) when its title, in lower case:
+The role is **financial analyst**. A posting is in the role (`in_role = true`) when its title, in
+lower case:
 
-1. contains the word **"analyst"** and also one of: *financial, finance, FP&A, FPA, treasury, credit,
-   investment(s), accounting, valuation, capital markets*; **or**
-2. contains **"FP&A"** or **"financial planning"** and does not contain *manager, director, head,
-   vice president,* or *VP*;
-
-**and** it does not contain *financial crime(s), fraud, systems,* or *sourcing* (these are compliance,
+1. contains the word **"analyst"** (or "analysts"), **and**
+2. contains **"financial"** or **"finance"**, **and**
+3. does not contain *financial crime(s), fraud, systems,* or *sourcing* (these are compliance,
 IT, or procurement jobs that happen to use finance words).
+
+Other analyst roles, such as FP&A, credit, treasury, investment banking, or data analyst, are not
+part of the role unless the title also says "financial" or "finance". The Browse page's "All
+postings" switch still shows every posting.
 
 The rule is in `job_watcher/rules.py` and tested in `tests/test_rules.py`.
 

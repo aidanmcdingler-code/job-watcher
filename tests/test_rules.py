@@ -10,11 +10,8 @@ from job_watcher.rules import in_role
     "Senior Financial Analyst, FP&A",
     "Finance Analyst - Revenue",
     "Strategic Finance Analyst",
-    "Treasury Analyst",
-    "Credit Analyst II",
-    "Investment Analyst MBA Intern",
-    "FP&A Associate",
-    "Financial Planning Specialist",
+    "Finance & Strategy Analyst, Product",
+    "Financial Analysts - Rotational Program",
 ])
 def test_in_role(title):
     assert in_role(title)
@@ -23,6 +20,12 @@ def test_in_role(title):
 @pytest.mark.parametrize("title", [
     "Software Engineer",
     "Data Analyst",
+    "Treasury Analyst",
+    "Credit Analyst II",
+    "Investment Banking Analyst",
+    "FP&A Associate",
+    "Financial Planning Specialist",
+    "Finance Manager",
     "Director, FP&A",
     "Manager, Financial Planning",
     "Head of FP&A",
