@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market · Job Watcher</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#12355b">
+  <link rel="icon" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main>
+  <h1>Market report</h1>
+  <p class="sub" id="intro">Loading the history…</p>
+
+  <section class="card finding">
+    <h2 id="h-new">New postings per day</h2>
+    <p id="p-new"></p>
+    <div class="chart-box"><canvas id="c-new"></canvas></div>
+  </section>
+
+  <section class="card finding">
+    <h2 id="h-removed">Removed postings per day</h2>
+    <p id="p-removed"></p>
+    <div class="chart-box"><canvas id="c-removed"></canvas></div>
+  </section>
+
+  <section class="card finding">
+    <h2 id="h-employer">Open postings per employer</h2>
+    <p id="p-employer"></p>
+    <div class="chart-box" style="height:420px"><canvas id="c-employer"></canvas></div>
+  </section>
+
+  <section class="card finding">
+    <h2 id="h-days">Days open</h2>
+    <p id="p-days"></p>
+    <div class="chart-box"><canvas id="c-days"></canvas></div>
+  </section>
+
+  <section class="card finding">
+    <h2 id="h-seven">Share removed within seven days</h2>
+    <p id="p-seven"></p>
+    <div class="chart-box"><canvas id="c-seven"></canvas></div>
+  </section>
+
+  <section class="card finding">
+    <h2 id="h-loc">Top locations among open postings</h2>
+    <p id="p-loc"></p>
+    <div class="chart-box" style="height:380px"><canvas id="c-loc"></canvas></div>
+  </section>
+</main>
+<footer>Every number on this page is computed in your browser from data/history.csv and data/status.json, so it updates as the history grows.</footer>
+<script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+JW.nav("market.html");
+JW.chartDefaults();
+const { COLORS } = JW;
+const $ = id => document.getElementById(id);
+const set = (id, text) => { $(id).textContent = text; };
+const pct = x => (x * 100).toFixed(1) + "%";
+
+function bar(id, labels, datasets, opts = {}) {
+  new Chart($(id), {
+    type: "bar",
+    data: { labels, datasets: datasets.map((d, i) => ({ borderRadius: 4, backgroundColor: [COLORS.blue, COLORS.orange][i], ...d })) },
+    options: {
+      indexAxis: opts.horizontal ? "y" : "x",
+      plugins: { legend: { display: datasets.length > 1, position: "top", align: "start" } },
+      scales: {
+        [opts.horizontal ? "x" : "y"]: { beginAtZero: true, ticks: { precision: 0 }, title: { display: !!opts.valueTitle, text: opts.valueTitle } },
+        [opts.horizontal ? "y" : "x"]: { grid: { display: false }, title: { display: !!opts.catTitle, text: opts.catTitle } },
+      },
+    },
+  });
+}
+
+JW.load().then(({ status, history, runDate }) => {
+  const days = JW.dateRange(status.first_run_date, runDate);
+  const notFirstRun = history.filter(r => !r.first_run);
+  const open = history.filter(r => r.status === "open");
+  set("intro", `${JW.fmt(history.length)} postings tracked at ${status.sources.length} employers from ${status.first_run_date} to ${runDate} ` +
+    `(${status.days_with_success} day${status.days_with_success === 1 ? "" : "s"} with a successful run). ` +
+    `Postings that were already open on the first day the tool watched their employer are "first-run" postings; their start date is unknown, so they are left out where noted.`);
+
+  // 1. New postings per day (first seen that day, first-run postings left out), all and in role.
+  const newAll = days.map(d => notFirstRun.filter(r => r.first_seen === d).length);
+  const newRole = days.map(d => notFirstRun.filter(r => r.first_seen === d && r.in_role).length);
+  const totalNew = newAll.reduce((a, b) => a + b, 0), totalNewRole = newRole.reduce((a, b) => a + b, 0);
+  if (totalNew === 0) {
+    set("h-new", "No new postings yet: every posting so far was already open when watching began");
+    set("p-new", "A posting counts as new on the day it is first seen, but postings listed in the first file of their source are left out because they were already open. New postings start to appear from the second day of watching.");
+  } else {
+    const avg = totalNew / Math.max(1, days.length - 1);
+    set("h-new", `${JW.fmt(totalNew)} new postings appeared, ${JW.fmt(totalNewRole)} of them in my role`);
+    set("p-new", `Counting postings first seen on each day and leaving out first-run postings, the employers added about ${avg.toFixed(0)} postings per day after the first day. ` +
+      `${totalNewRole ? `Financial analyst roles made up ${pct(totalNewRole / totalNew)} of new postings.` : "None of them matched the financial analyst title rule."}`);
+  }
+  bar("c-new", days, [{ label: "All postings", data: newAll }, { label: "My role", data: newRole }], { valueTitle: "Postings first seen" });
+
+  // 2. Removed postings per day.
+  const removedPerDay = days.map(d => history.filter(r => r.removed_date === d).length);
+  const totalRemoved = removedPerDay.reduce((a, b) => a + b, 0);
+  if (totalRemoved === 0) {
+    set("h-removed", "No postings have been removed yet");
+    set("p-removed", "A posting is removed on the first day its employer's board no longer lists it. Removals can only show up from the second day of watching.");
+  } else {
+    const maxIdx = removedPerDay.indexOf(Math.max(...removedPerDay));
+    set("h-removed", `${JW.fmt(totalRemoved)} postings were taken down, the most on ${days[maxIdx]} (${JW.fmt(removedPerDay[maxIdx])})`);
+    set("p-removed", "Each bar counts the postings whose removed date is that day, meaning the employer's board listed them the day before and no longer does.");
+  }
+  bar("c-removed", days, [{ label: "Removed postings", data: removedPerDay }], { valueTitle: "Postings removed" });
+
+  // 3. Open postings per employer as of the last run.
+  const perEmp = [...JW.countBy(open, r => r.employer).entries()].sort((a, b) => b[1] - a[1]);
+  const top = perEmp[0] || ["none", 0];
+  set("h-employer", `${top[0]} has the most open postings (${JW.fmt(top[1])} of ${JW.fmt(open.length)})`);
+  set("p-employer", `As of the last run on ${runDate}, ${perEmp.length} employers had open postings. The top three (${perEmp.slice(0, 3).map(e => e[0]).join(", ")}) ` +
+    `account for ${pct(perEmp.slice(0, 3).reduce((a, e) => a + e[1], 0) / Math.max(1, open.length))} of all open postings.`);
+  bar("c-employer", perEmp.map(e => e[0]), [{ label: "Open postings", data: perEmp.map(e => e[1]) }], { horizontal: true, valueTitle: "Open postings" });
+
+  // 4. Days open: removed postings that are not first-run postings, removed date minus first-seen date; report the median.
+  const durations = notFirstRun.filter(r => r.status === "removed" && r.removed_date)
+    .map(r => JW.daysBetween(r.first_seen, r.removed_date));
+  const med = JW.median(durations);
+  if (med === null) {
+    set("h-days", "No days-open figure yet: no posting has been both added and removed while being watched");
+    set("p-days", "Days open is the removed date minus the first-seen date, for removed postings that are not first-run postings. The median will appear once a posting that was added during watching is taken down.");
+  } else {
+    set("h-days", `The median posting stays open ${med} day${med === 1 ? "" : "s"}`);
+    set("p-days", `Among ${JW.fmt(durations.length)} postings that were first seen and later removed while the tool was watching (first-run postings left out), the median gap between the first-seen date and the removed date is ${med} day${med === 1 ? "" : "s"}.`);
+  }
+  const maxDur = durations.length ? Math.max(...durations) : 0;
+  const durLabels = Array.from({ length: maxDur + 1 }, (_, i) => String(i));
+  bar("c-days", durLabels, [{ label: "Removed postings", data: durLabels.map(l => durations.filter(d => d === +l).length) }],
+    { valueTitle: "Postings", catTitle: "Days open (removed date − first-seen date)" });
+
+  // 5. Share removed within seven days, among non-first-run postings first seen at least 7 days before the last run.
+  const eligible = notFirstRun.filter(r => JW.daysBetween(r.first_seen, runDate) >= 7);
+  const quick = eligible.filter(r => r.removed_date && JW.daysBetween(r.first_seen, r.removed_date) <= 7);
+  if (!eligible.length) {
+    set("h-seven", "Too early to measure: no posting has been watched for seven days yet");
+    set("p-seven", "This share looks at postings that are not first-run postings and were first seen at least seven days before the last run, and counts how many were removed within seven days of being first seen. The history does not yet have any posting that old.");
+  } else {
+    const share = quick.length / eligible.length;
+    set("h-seven", `${pct(share)} of postings are taken down within a week`);
+    set("p-seven", `Of ${JW.fmt(eligible.length)} postings first seen at least seven days before the last run (first-run postings left out), ${JW.fmt(quick.length)} were removed seven days or less after they were first seen.`);
+  }
+  bar("c-seven", ["Removed within 7 days", "Still open or removed later"],
+    [{ label: "Postings", data: [quick.length, eligible.length - quick.length], backgroundColor: [COLORS.orange, COLORS.blue] }], { valueTitle: "Postings" });
+
+  // 6. Top locations among open postings.
+  const perLoc = [...JW.countBy(open, r => r.location || "(not listed)").entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const topLoc = perLoc[0] || ["none", 0];
+  set("h-loc", `${topLoc[0]} leads open postings with ${JW.fmt(topLoc[1])}`);
+  set("p-loc", `The ten most common locations among the ${JW.fmt(open.length)} open postings, as each employer's board writes them. Together they hold ${pct(perLoc.reduce((a, e) => a + e[1], 0) / Math.max(1, open.length))} of open postings.`);
+  bar("c-loc", perLoc.map(e => e[0]), [{ label: "Open postings", data: perLoc.map(e => e[1]) }], { horizontal: true, valueTitle: "Open postings" });
+}).catch(JW.showError);
+</script>
+</body>
+</html>
