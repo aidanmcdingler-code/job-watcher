@@ -51,7 +51,7 @@
     <div class="chart-box" style="height:380px"><canvas id="c-loc"></canvas></div>
   </section>
 </main>
-<footer>Every number on this page is computed in your browser from data/history.csv and data/status.json, so it updates as the history grows.</footer>
+<footer>Every number on this page is computed in your browser from data/history.csv, so it updates as the history grows.</footer>
 <script src="assets/vendor/chart.umd.min.js"></script>
 <script src="assets/js/common.js"></script>
 <script>
@@ -77,12 +77,17 @@ function bar(id, labels, datasets, opts = {}) {
   });
 }
 
-JW.load().then(({ status, history, runDate }) => {
-  const days = JW.dateRange(status.first_run_date, runDate);
+JW.load().then(({ history }) => {
+  // Every number on this page comes from history.csv alone.
+  // The watched period runs from the earliest first-seen date to the last run,
+  // which is the latest date any source listed a posting or removed one.
+  const allDates = history.flatMap(r => [r.first_seen, r.last_seen, r.removed_date]).filter(Boolean).sort();
+  const firstDate = allDates[0], runDate = allDates[allDates.length - 1];
+  const days = JW.dateRange(firstDate, runDate);
   const notFirstRun = history.filter(r => !r.first_run);
   const open = history.filter(r => r.status === "open");
-  set("intro", `${JW.fmt(history.length)} postings tracked at ${status.sources.length} employers from ${status.first_run_date} to ${runDate} ` +
-    `(${status.days_with_success} day${status.days_with_success === 1 ? "" : "s"} with a successful run). ` +
+  const employers = new Set(history.map(r => r.employer)).size;
+  set("intro", `${JW.fmt(history.length)} postings tracked at ${employers} employers from ${firstDate} to ${runDate}. ` +
     `Postings that were already open on the first day the tool watched their employer are "first-run" postings; their start date is unknown, so they are left out where noted.`);
 
   // 1. New postings per day (first seen that day, first-run postings left out), all and in role.

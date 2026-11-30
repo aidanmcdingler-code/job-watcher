@@ -122,7 +122,7 @@ every calculation there.
 - **Browse** (`browse.html`): open postings with a role / all switch (role is the default), filters
   for employer, location, and days open, a title search, a sort by first-seen date, an Apply link,
   and a star that saves a posting to a shortlist kept in the browser's local storage.
-- **Market** (`market.html`): six findings, each with a heading, an explanation, and a chart: new
+- **Market** (`market.html`): computed from `data/history.csv` alone; six findings, each with a heading, an explanation, and a chart: new
   postings per day (all and in role), removed postings per day, open postings per employer, the
   median days open, the share removed within seven days, and the top locations.
 
@@ -142,7 +142,7 @@ files from the network; offline, the site opens with the last data it loaded.
 | `job_watcher/build.py` | Builds `data/history.csv` and `data/status.json` from the raw files (`python -m job_watcher.build`) |
 | `job_watcher/run.py` | The daily run: fetch every source, save raw files, record results, build, update the issue (`python -m job_watcher.run`) |
 | `job_watcher/issues.py` | Opens or updates the day's GitHub Issue and closes the previous one |
-| `tests/test_sources.py` | Tests the conversion of each ATS (Greenhouse, Lever, Ashby) to the common columns |
+| `tests/test_sources.py` | Tests the conversion of each of the 16 sources, and of each ATS format (Greenhouse, Lever, Ashby), to the common columns |
 | `tests/test_rules.py` | Tests the title rule |
 | `tests/test_history.py` | Tests first-seen, last-seen, removed, reopen, first-run, status counts, and rebuilding from raw files |
 | `tests/test_issues.py` | Tests the daily issue text and how long reports are split |
