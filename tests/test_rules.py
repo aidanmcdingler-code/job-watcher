@@ -27,6 +27,10 @@ def test_in_role(title):
     "Manager, Financial Planning",
     "Head of FP&A",
     "Accounts Receivable Operations Analyst",
+    "Lead Analyst, Financial Crimes",
+    "Sr. Systems Analyst, Finance, Enterprise Apps",
+    "Financial Services Strategic Sourcing Analyst",
+    "Fraud Analyst, Credit Cards",
     "",
     None,
 ])
