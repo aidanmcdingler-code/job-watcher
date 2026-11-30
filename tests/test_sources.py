@@ -1,4 +1,6 @@
-"""Conversion of each source type to the common columns."""
+"""Conversion of each source to the common columns."""
+
+import pytest
 
 from job_watcher.sources import SOURCES, normalize, source_by_name
 
@@ -75,3 +77,29 @@ def test_at_least_15_sources_with_unique_names():
     names = [s["name"] for s in SOURCES]
     assert len(names) >= 15
     assert len(set(names)) == len(names)
+
+
+SAMPLE_BY_ATS = {"greenhouse": GREENHOUSE, "lever": LEVER, "ashby": ASHBY}
+EXPECTED_FIRST = {
+    "greenhouse": {"source_id": "123", "title": "Financial Analyst", "location": "New York, NY",
+                   "department": "Finance, FP&A", "posted_date": "2026-11-03", "url": "https://example.com/gh/123"},
+    "lever": {"source_id": "abc-1", "title": "Strategic Finance Analyst", "location": "Denver, CO",
+              "department": "Finance", "posted_date": "2025-12-01", "url": "https://jobs.lever.co/x/abc-1"},
+    "ashby": {"source_id": "u-1", "title": "Credit Analyst", "location": "San Francisco, CA",
+              "department": "Risk", "posted_date": "2026-10-01", "url": "https://jobs.ashbyhq.com/x/u-1"},
+}
+
+
+@pytest.mark.parametrize("source", SOURCES, ids=[s["name"] for s in SOURCES])
+def test_each_source_converts_to_common_columns(source):
+    """Every watched source, read with its own ATS format, gives the common columns."""
+    rows = normalize(source, SAMPLE_BY_ATS[source["ats"]])
+    assert rows, f"{source['name']} produced no rows"
+    for r in rows:
+        assert set(r) == COMMON
+        assert r["source"] == source["name"]
+        assert r["employer"] == source["employer"]
+        assert r["posting_id"] == f"{source['name']}:{r['source_id']}"
+    first = rows[0]
+    for key, value in EXPECTED_FIRST[source["ats"]].items():
+        assert first[key] == value
