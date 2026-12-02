@@ -1,5 +1,5 @@
 {
-  "run_time": "2026-12-02T11:51:24Z",
+  "run_time": "2026-12-02T17:01:37Z",
   "date": "2026-12-02",
   "sources": [
     {
@@ -10,7 +10,7 @@
     {
       "name": "stripe",
       "ok": true,
-      "count": 764
+      "count": 765
     },
     {
       "name": "coinbase",
@@ -20,22 +20,22 @@
     {
       "name": "affirm",
       "ok": true,
-      "count": 217
+      "count": 215
     },
     {
       "name": "sofi",
       "ok": true,
-      "count": 61
+      "count": 59
     },
     {
       "name": "brex",
       "ok": true,
-      "count": 271
+      "count": 276
     },
     {
       "name": "chime",
       "ok": true,
-      "count": 79
+      "count": 78
     },
     {
       "name": "point72",
@@ -45,22 +45,22 @@
     {
       "name": "janestreet",
       "ok": true,
-      "count": 219
+      "count": 220
     },
     {
       "name": "carta",
       "ok": true,
-      "count": 80
+      "count": 81
     },
     {
       "name": "toast",
       "ok": true,
-      "count": 282
+      "count": 279
     },
     {
       "name": "gusto",
       "ok": true,
-      "count": 81
+      "count": 80
     },
     {
       "name": "betterment",
