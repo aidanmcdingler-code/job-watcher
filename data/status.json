@@ -1,10 +1,10 @@
 {
-  "run_time": "2026-12-03T15:56:02Z",
+  "run_time": "2026-12-03T21:10:58Z",
   "first_run_date": "2026-11-30",
   "days_with_success": 3,
-  "open": 3334,
-  "new_today": 36,
-  "removed_today": 43,
+  "open": 3343,
+  "new_today": 74,
+  "removed_today": 73,
   "sources": [
     {
       "name": "robinhood",
@@ -14,27 +14,27 @@
     {
       "name": "stripe",
       "ok": true,
-      "count": 758
+      "count": 759
     },
     {
       "name": "coinbase",
       "ok": true,
-      "count": 258
+      "count": 261
     },
     {
       "name": "affirm",
       "ok": true,
-      "count": 217
+      "count": 219
     },
     {
       "name": "sofi",
       "ok": true,
-      "count": 58
+      "count": 55
     },
     {
       "name": "brex",
       "ok": true,
-      "count": 274
+      "count": 272
     },
     {
       "name": "chime",
@@ -59,7 +59,7 @@
     {
       "name": "toast",
       "ok": true,
-      "count": 285
+      "count": 293
     },
     {
       "name": "gusto",
@@ -74,17 +74,17 @@
     {
       "name": "palantir",
       "ok": true,
-      "count": 304
+      "count": 303
     },
     {
       "name": "ramp",
       "ok": true,
-      "count": 175
+      "count": 173
     },
     {
       "name": "plaid",
       "ok": true,
-      "count": 141
+      "count": 144
     }
   ]
 }
