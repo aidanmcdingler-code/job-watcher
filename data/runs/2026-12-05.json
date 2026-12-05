@@ -1,11 +1,11 @@
 {
-  "run_time": "2026-12-05T03:04:27Z",
+  "run_time": "2026-12-05T21:19:38Z",
   "date": "2026-12-05",
   "sources": [
     {
       "name": "robinhood",
       "ok": true,
-      "count": 182
+      "count": 181
     },
     {
       "name": "stripe",
@@ -30,7 +30,7 @@
     {
       "name": "brex",
       "ok": true,
-      "count": 262
+      "count": 260
     },
     {
       "name": "chime",
