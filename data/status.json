@@ -1,15 +1,15 @@
 {
-  "run_time": "2026-12-05T21:19:38Z",
+  "run_time": "2026-12-06T02:45:37Z",
   "first_run_date": "2026-11-30",
-  "days_with_success": 5,
-  "open": 3345,
-  "new_today": 12,
-  "removed_today": 8,
+  "days_with_success": 6,
+  "open": 3344,
+  "new_today": 0,
+  "removed_today": 2,
   "sources": [
     {
       "name": "robinhood",
       "ok": true,
-      "count": 181
+      "count": 179
     },
     {
       "name": "stripe",
@@ -59,7 +59,7 @@
     {
       "name": "toast",
       "ok": true,
-      "count": 293
+      "count": 294
     },
     {
       "name": "gusto",
