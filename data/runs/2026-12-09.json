@@ -1,11 +1,11 @@
 {
-  "run_time": "2026-12-09T00:08:31Z",
+  "run_time": "2026-12-09T06:08:55Z",
   "date": "2026-12-09",
   "sources": [
     {
       "name": "robinhood",
       "ok": true,
-      "count": 179
+      "count": 180
     },
     {
       "name": "stripe",
@@ -60,7 +60,7 @@
     {
       "name": "gusto",
       "ok": true,
-      "count": 82
+      "count": 81
     },
     {
       "name": "betterment",
@@ -80,7 +80,7 @@
     {
       "name": "plaid",
       "ok": true,
-      "count": 141
+      "count": 139
     }
   ]
 }
