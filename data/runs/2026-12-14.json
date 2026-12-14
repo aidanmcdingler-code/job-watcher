@@ -1,5 +1,5 @@
 {
-  "run_time": "2026-12-14T04:26:12Z",
+  "run_time": "2026-12-14T09:41:42Z",
   "date": "2026-12-14",
   "sources": [
     {
@@ -10,7 +10,7 @@
     {
       "name": "stripe",
       "ok": true,
-      "count": 730
+      "count": 731
     },
     {
       "name": "coinbase",
@@ -55,7 +55,7 @@
     {
       "name": "toast",
       "ok": true,
-      "count": 267
+      "count": 266
     },
     {
       "name": "gusto",
