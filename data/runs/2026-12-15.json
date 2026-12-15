@@ -1,5 +1,5 @@
 {
-  "run_time": "2026-12-15T10:52:19Z",
+  "run_time": "2026-12-15T15:43:04Z",
   "date": "2026-12-15",
   "sources": [
     {
@@ -10,7 +10,7 @@
     {
       "name": "stripe",
       "ok": true,
-      "count": 737
+      "count": 735
     },
     {
       "name": "coinbase",
@@ -20,12 +20,12 @@
     {
       "name": "affirm",
       "ok": true,
-      "count": 218
+      "count": 216
     },
     {
       "name": "sofi",
       "ok": true,
-      "count": 62
+      "count": 60
     },
     {
       "name": "brex",
@@ -55,7 +55,7 @@
     {
       "name": "toast",
       "ok": true,
-      "count": 257
+      "count": 284
     },
     {
       "name": "gusto",
@@ -75,12 +75,12 @@
     {
       "name": "ramp",
       "ok": true,
-      "count": 187
+      "count": 185
     },
     {
       "name": "plaid",
       "ok": true,
-      "count": 135
+      "count": 134
     }
   ]
 }
