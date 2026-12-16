@@ -1,10 +1,10 @@
 {
-  "run_time": "2026-12-16T06:37:51Z",
+  "run_time": "2026-12-16T09:37:18Z",
   "first_run_date": "2026-11-30",
   "days_with_success": 16,
-  "open": 3297,
-  "new_today": 61,
-  "removed_today": 46,
+  "open": 3296,
+  "new_today": 63,
+  "removed_today": 49,
   "sources": [
     {
       "name": "robinhood",
@@ -14,7 +14,7 @@
     {
       "name": "stripe",
       "ok": true,
-      "count": 736
+      "count": 734
     },
     {
       "name": "coinbase",
@@ -59,7 +59,7 @@
     {
       "name": "toast",
       "ok": true,
-      "count": 305
+      "count": 306
     },
     {
       "name": "gusto",
