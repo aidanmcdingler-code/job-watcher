@@ -1,11 +1,11 @@
 {
-  "run_time": "2026-12-29T03:59:14Z",
+  "run_time": "2026-12-29T20:50:04Z",
   "date": "2026-12-29",
   "sources": [
     {
       "name": "robinhood",
       "ok": true,
-      "count": 214
+      "count": 215
     },
     {
       "name": "stripe",
@@ -20,12 +20,12 @@
     {
       "name": "affirm",
       "ok": true,
-      "count": 197
+      "count": 199
     },
     {
       "name": "sofi",
       "ok": true,
-      "count": 75
+      "count": 77
     },
     {
       "name": "brex",
@@ -40,7 +40,7 @@
     {
       "name": "point72",
       "ok": true,
-      "count": 202
+      "count": 200
     },
     {
       "name": "janestreet",
@@ -55,12 +55,12 @@
     {
       "name": "toast",
       "ok": true,
-      "count": 299
+      "count": 297
     },
     {
       "name": "gusto",
       "ok": true,
-      "count": 85
+      "count": 86
     },
     {
       "name": "betterment",
@@ -80,7 +80,7 @@
     {
       "name": "plaid",
       "ok": true,
-      "count": 126
+      "count": 123
     }
   ]
 }
