@@ -1,16 +1,16 @@
 {
-  "run_time": "2026-12-30T02:14:15Z",
+  "run_time": "2026-12-30T23:41:48Z",
   "date": "2026-12-30",
   "sources": [
     {
       "name": "robinhood",
       "ok": true,
-      "count": 218
+      "count": 217
     },
     {
       "name": "stripe",
       "ok": true,
-      "count": 720
+      "count": 718
     },
     {
       "name": "coinbase",
@@ -20,12 +20,12 @@
     {
       "name": "affirm",
       "ok": true,
-      "count": 199
+      "count": 195
     },
     {
       "name": "sofi",
       "ok": true,
-      "count": 77
+      "count": 78
     },
     {
       "name": "brex",
@@ -55,12 +55,12 @@
     {
       "name": "toast",
       "ok": true,
-      "count": 297
+      "count": 289
     },
     {
       "name": "gusto",
       "ok": true,
-      "count": 86
+      "count": 85
     },
     {
       "name": "betterment",
@@ -75,7 +75,7 @@
     {
       "name": "ramp",
       "ok": true,
-      "count": 178
+      "count": 176
     },
     {
       "name": "plaid",
