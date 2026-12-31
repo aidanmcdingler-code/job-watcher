@@ -1,16 +1,16 @@
 {
-  "run_time": "2026-12-31T01:56:02Z",
+  "run_time": "2026-12-31T20:34:38Z",
   "date": "2026-12-31",
   "sources": [
     {
       "name": "robinhood",
       "ok": true,
-      "count": 217
+      "count": 214
     },
     {
       "name": "stripe",
       "ok": true,
-      "count": 718
+      "count": 717
     },
     {
       "name": "coinbase",
@@ -20,7 +20,7 @@
     {
       "name": "affirm",
       "ok": true,
-      "count": 195
+      "count": 194
     },
     {
       "name": "sofi",
@@ -55,7 +55,7 @@
     {
       "name": "toast",
       "ok": true,
-      "count": 289
+      "count": 283
     },
     {
       "name": "gusto",
