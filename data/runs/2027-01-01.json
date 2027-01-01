@@ -1,11 +1,11 @@
 {
-  "run_time": "2027-01-01T02:07:27Z",
+  "run_time": "2027-01-01T20:53:46Z",
   "date": "2027-01-01",
   "sources": [
     {
       "name": "robinhood",
       "ok": true,
-      "count": 214
+      "count": 201
     },
     {
       "name": "stripe",
